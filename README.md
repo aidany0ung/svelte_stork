@@ -1,35 +1,48 @@
----
-title: SvelteKit
-description: A simple SvelteKit app
-tags:
-  - svelte
-  - typescript
-  - tailwind
----
+# Stork
 
-# SvelteKit Example
+Stork is a SvelteKit app for browsing news articles. It reads articles from MongoDB, shows their
+locations on a rotating globe, and lists headlines that link to the original articles. The list can
+be filtered by date range.
 
-This example is a simple [SvelteKit](https://svelte.dev/) app.
+[Project case study](https://aidanyoung.dev/projects/stork)
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template/svelte-kit)
+## Run locally
 
-## ✨ Features
+You need Node.js 22, npm, and access to a running MongoDB instance.
 
-- Svelte 5
-- TypeScript
-- Tailwind
+Install dependencies from the repository root:
 
-## 💁‍♀️ How to use
+```sh
+npm ci
+```
 
-- Install dependencies `npm ci`
-- Connect to your Railway project `railway link`
-- Start the development server `railway run npm run dev`
+Create a `.env` file in the repository root and set `MONGO_URL` to your MongoDB connection string.
+For a local instance listening on the default port without authentication:
 
-## 📝 Notes
+```dotenv
+MONGO_URL=mongodb://127.0.0.1:27017
+```
 
-This example was created by running `npx sv create svelteapp` And then following our guide to set it up for production readiness - 
+Stork reads from the `news` database. Store articles in collections named for the date they contain,
+using `MM/DD/YYYY` (for example, `01/15/2025`). Use today's date to populate the default article list.
+To populate the globe, also provide articles for the previous day. On the first day of a month, the
+globe's current date lookup uses day `00` instead.
 
-https://docs.railway.app/guides/sveltekit
+Article documents use `title`, `author`, `date`, `img`, `href`, `source`, `coordinates`, and
+`sentiment`. Set `href` to the original article URL, `img` to the image URL, and `coordinates` to
+`[longitude, latitude]`. The repository does not include seed data or a script to populate MongoDB.
 
-Please see the [official
-documentation](https://svelte.dev/docs/kit/creating-a-project) for more info.
+Start the development server and open the URL printed by Vite:
+
+```sh
+npm run dev
+```
+
+## Production build
+
+Set `MONGO_URL` before building. SvelteKit reads it at build time.
+
+```sh
+npm run build
+npm start
+```
